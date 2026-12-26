@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Twitter Clone</title>
+<style>body{font-family:system-ui;max-width:640px;margin:40px auto;padding:0 16px}input,textarea,button{width:100%;padding:10px;margin:6px 0;box-sizing:border-box}.tweet{border:1px solid #ddd;border-radius:12px;padding:12px;margin:10px 0}</style></head>
+<body><h1>Twitter Clone</h1>
+<div id="auth"><input id="u" placeholder="Usuário"><input id="p" type="password" placeholder="Senha">
+<button onclick="entrar()">Entrar</button><button onclick="cadastrar()">Criar conta</button></div>
+<div id="app" style="display:none"><textarea id="t" maxlength="280" placeholder="O que está acontecendo?"></textarea>
+<button onclick="postar()">Postar</button><input id="seguir" placeholder="Seguir usuário"><button onclick="seguir()">Seguir / deixar de seguir</button><div id="feed"></div></div>
+<script>
+let token=localStorage.getItem('token');
+async function req(url,metodo='GET',corpo){const r=await fetch(url,{method:metodo,headers:{'Content-Type':'application/json',...(token?{Authorization:'Token '+token}:{})},body:corpo?JSON.stringify(corpo):undefined});return r.json()}
+async function cadastrar(){const d=await req('/api/register/','POST',{username:u.value,password:p.value});token=d.token;localStorage.setItem('token',token);mostrar()}
+async function entrar(){const d=await req('/api/login/','POST',{username:u.value,password:p.value});token=d.token;localStorage.setItem('token',token);mostrar()}
+async function postar(){await req('/api/tweets/','POST',{text:t.value});t.value='';carregar()}
+async function seguir(){await req('/api/profile/follow/'+seguir.value+'/','POST',{});carregar()}
+async function curtir(id){await req('/api/tweets/'+id+'/like/','POST',{});carregar()}
+async function carregar(){const dados=await req('/api/tweets/feed/');feed.innerHTML=dados.map(x=>`<div class="tweet"><b>@${x.author}</b><p>${x.text}</p><button onclick="curtir(${x.id})">♥ ${x.likes_count}</button><small>${x.comments.length} comentários</small></div>`).join('')}
+function mostrar(){auth.style.display='none';app.style.display='block';carregar()}
+if(token)mostrar();
+</script></body></html>
