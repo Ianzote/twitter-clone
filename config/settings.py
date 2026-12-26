@@ -130,5 +130,7 @@ MAILERS = {
     },
 }
 
-REST_FRAMEWORK={'DEFAULT_AUTHENTICATION_CLASSES':['rest_framework.authentication.TokenAuthentication']}
-STATIC_ROOT='staticfiles'
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.TokenAuthentication'],
+}
+STATIC_ROOT = 'staticfiles'
